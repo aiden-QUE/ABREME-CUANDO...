@@ -79,10 +79,27 @@ async function showHome(){
   await refreshStars();
 }
 async function loadProfile(){
-  const {data,error}=await supabase.from("profiles").select("role").eq("id",currentUser.id).maybeSingle();
-  if(error){console.warn(error.message);return;}
+  const {data,error}=await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id",currentUser.id)
+    .maybeSingle();
+
+  if(error){
+    console.error("Error de perfil:",error);
+    alert("Error al consultar tu perfil: "+error.message);
+    return;
+  }
+
   isAdmin=data?.role==="admin";
+
   $("admin-open").classList.toggle("hidden",!isAdmin);
+
+  if(!data){
+    alert("No se encontró tu perfil.");
+  } else if(!isAdmin){
+    alert("Tu rol actual es: "+data.role);
+  }
 }
 function renderFeelings(){
   $("feelings-list").innerHTML=categories.map(c=>`
